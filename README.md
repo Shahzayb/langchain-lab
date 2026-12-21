@@ -7,7 +7,7 @@ Hands-on lab for LangChain, LangGraph and LangSmith, with one folder per experim
 
 ```bash
 # Run an experiment
-uv run python -m experiments.hello.main
+./run hello
 
 # Add an experiment
 mkdir experiments/my_experiment

@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+if [ $# -eq 0 ]; then ls experiments; exit 0; fi
+env_file=()
+[ -f .env ] && env_file=(--env-file .env)
+exec uv run ${env_file[@]+"${env_file[@]}"} python -m "experiments.$1.main" "${@:2}"
