@@ -1,73 +1,49 @@
 # Experiments
 
-## 1. A chat that switches models
+## 1. A chat on OpenRouter
 
-Build a terminal chat that prints replies as they arrive. Halfway through, switch from one provider to another and carry on with the same history. Then paste in a real job post and get back an object with title, company, salary and skills. Paste in a recipe and make it fail clearly.
+Build a terminal chat on free OpenRouter models that prints replies as they arrive, shows the model's thinking apart from its answer, and reports tokens, cost and how long the first word took. Switch models halfway through and carry on with the same conversation, and turn the thinking up or down. Then paste in a real job post and get back its title, company, salary and skills, once by having the model fill in a tool and once by making it follow an exact shape, and compare the two. Pull several posts out at once, make a recipe fail clearly, and make a bad key, no credits, rate limits and cut-off replies fail clearly too.
 
-**Use (LangChain):**
+## 2. Tools and agents
 
-## 2. An agent that knows a git repo
+Give a model some tools and write the loop that lets it use them yourself, then rebuild it with LangChain's ready-made agent and see what it handles for you. Add retries, a backup model and a way to keep long conversations short. Pass extra information to the tools without the model seeing it, watch the agent's steps live, and see what happens when it runs too long. Use LangSmith to compare both versions on speed, tokens and cost. Decide at kickoff what the agent does and which tools it gets.
 
-Build an agent that answers questions like "who last changed this file, and why?". Write the tool-calling loop yourself, then do the same with `create_agent`. Compare the two and find out where the time and money go.
+## 3. Graphs
 
-**Use (LangChain, LangSmith tracing):**
+Build a flow in LangGraph as steps connected by arrows, with shared state between them and a branch that picks which way to go. Move part of it into its own smaller graph, make some steps retry or reuse earlier results, and try the different ways of watching it run. Open it in LangGraph Studio, then write the same flow in LangGraph's simpler plain-Python style and compare the two. Decide at kickoff what flow to model.
 
-## 3. The repo agent as a graph
+## 4. Vector search
 
-Rebuild 2 so that easy questions take a quick path with one model call, and hard ones take a deep path that uses the tools. Watch both paths run.
+Load documents into Postgres, cut them into chunks, turn the chunks into vectors and search them by meaning in plain SQL. Compare index types, filter by things like source or date, make results less repetitive, and mix meaning search with ordinary keyword search. Then rebuild it with LangChain's Postgres integration and explain any difference in the results. Decide at kickoff what to index.
 
-**Use (LangGraph, LangGraph Studio):**
+## 5. Evaluating retrieval
 
-## 4. Search over the LangChain docs
+Write a set of test questions with the answers you expect, and use LangSmith to run two or more versions of a search against them. Score each version with your own checks, add overall scores like how often the right result is near the top, run the tests more than once to see how much results vary, and compare the versions side by side on quality, cost and speed. Decide at kickoff what to compare and what "better" means.
 
-Load about 50 pages of the LangChain docs into Postgres and search them by meaning. Do it in plain SQL first, then with LangChain's vector store. Explain any difference in the results.
+## 6. Agents that retry
 
-**Use (Postgres, pgvector, LangChain):**
+Build an agent in LangGraph that judges its own results, rewrites the question and tries again when they're poor. Give it a limit so it gives up cleanly, make it say so when it can't answer instead of making something up, have it show where its answer came from, and let the user watch its progress. Decide at kickoff what it answers.
 
-## 5. Prove which search is better
+## 7. Model as judge
 
-Write 20 questions about the docs and note which page answers each one. Make a second version of your search from 4, for example with a different chunk size, and prove which version finds the right page more often.
+Use a model to grade answers, both against a known correct answer and without one, and also have it pick the better of two answers and judge the steps an agent took. Check the grader against your own judgement, slip in wrong answers to see what it misses, and run it on live traffic in LangSmith. Decide at kickoff what to grade.
 
-**Use (LangSmith Evaluation):**
+## 8. Parallel branches
 
-## 6. A docs agent that tries again
+Split work into branches in LangGraph that run at the same time and merge back together, first with a fixed number of branches and then with as many as the input needs. Make the branches overwrite or lose each other's results, then fix how they merge. Handle a branch that fails, limit how many run at once, and watch it all in LangGraph Studio. Decide at kickoff what work to split.
 
-Build an agent that answers from your search in 4. If the results are poor, it rewrites the question and searches again. If the docs can't answer, it says so instead of looping forever or making something up.
+## 9. Memory
 
-**Use (LangGraph):**
+Make a LangGraph chat remember a conversation in Postgres, kill and restart it, and step back through earlier states. Compare how often it saves and what that costs. Then give it memory that lasts across conversations, organised and searchable by meaning, and decide what's worth saving and when. Finally, look at exactly what was saved with SQL. Decide at kickoff what to remember.
 
-## 7. A model that marks the answers
+## 10. Human in the loop
 
-Build an evaluator that decides whether each answer from 6 is correct and backed by the docs. Plant 5 wrong answers and make sure it catches all of them without failing the good ones.
+Make a LangGraph flow stop and wait for a person's approval, then continue, even after the program restarts. Make sure nothing happens twice when it picks up again. Then rebuild it with LangChain's ready-made agent, where the person can approve, edit or reject each action. Decide at kickoff which action needs approval.
 
-**Use (LangSmith Evaluation, LangChain):**
+## 11. Debugging runs
 
-## 8. Read five pages at once
+Find a run that went wrong in LangSmith, go back to the step where it failed, change what the program knew at that point and run the rest again, both in code and in LangGraph Studio. Fix the real cause, add the run to your tests and rerun them to prove it can't come back unnoticed. Decide at kickoff which run to fix.
 
-Give it 5 web pages. It reads them in parallel and merges the findings into one summary. First make the branches clash or lose each other's results, then fix it.
+## 12. Capstone
 
-**Use (LangGraph, LangGraph Studio):**
-
-## 9. A chat that remembers you
-
-Build a chat that continues after you kill and restart it. It should also know facts about you in a brand-new conversation. Then use SQL to find out exactly what it saved.
-
-**Use (LangGraph, Postgres):**
-
-## 10. Ask before renaming
-
-Build an agent that suggests better names for files in a copied folder, and renames them only after you approve. Approve after restarting the program, and make sure no file is renamed twice. Do it as a graph, then with `create_agent`.
-
-**Use (LangGraph, LangChain, Postgres):**
-
-## 11. Go back and fix a bad run
-
-Find a run from 6 that went wrong. Go back to the step that failed, change the state there and see if the rest comes out right. Then fix the cause, and add the run to your dataset so it can't come back unnoticed.
-
-**Use (LangSmith tracing and Evaluation, LangGraph Studio):**
-
-## 12. Your LangChain docs helper
-
-Build a helper you'd use while coding. It answers questions about LangChain from the docs, tries again when the results are poor, remembers what you're working on and survives a restart. Only accept a change to it if your evaluation still passes.
-
-**Use (everything):**
+Combine everything into a tool you'd actually use: agents, graphs, search, memory, approvals and evaluation. Set limits for cost and speed, reuse repeated prompts to save money, watch how it does on real use, and only accept a change when your tests still pass. Decide at kickoff what to build.
