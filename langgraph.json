@@ -1,0 +1,8 @@
+{
+  "dependencies": ["."],
+  "graphs": {
+    "triage": "./experiments/graphs/main.py:triage",
+    "plain": "./experiments/graphs/main.py:plain"
+  },
+  "env": ".env"
+}
